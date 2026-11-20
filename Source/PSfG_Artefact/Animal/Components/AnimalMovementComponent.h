@@ -4,6 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "NavGraphBoundsVolume.h"
+#include <queue>
 #include "AnimalMovementComponent.generated.h"
 
 
@@ -20,13 +22,21 @@ protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
 
-	void GenerateGraph();
-	void CalculateRoute();
+	ANavGraphBoundsVolume* GetNavGraph();
+	std::queue<FVector> WayPoints;
+	TOptional<FVector> CurrentWayPoint;
 
 public:	
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-
-
-		
+	bool MoveToDesired(FVector end);
+	void MoveToRandom();
+	FVector GetRandomVectorInRange(FVector location, float range);
+	float MovementSpeed = 300.f;
+	bool bIsMoving = false;
+	FTimerHandle TimerHandle;
+	/*Getters*/
+public:
+	bool HasWaypoints();
+	bool CurrentWayPointSet();
 };

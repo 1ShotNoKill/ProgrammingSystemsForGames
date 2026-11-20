@@ -6,7 +6,10 @@
 #include "GameFramework/Actor.h"
 #include <Components/BoxComponent.h>
 #include "NavGraph.h"
+#include <queue>
 #include "NavGraphBoundsVolume.generated.h"
+
+
 
 
 UCLASS()
@@ -17,16 +20,14 @@ class PSFG_ARTEFACT_API ANavGraphBoundsVolume : public AActor
 public:	
 	// Sets default values for this actor's properties
 	ANavGraphBoundsVolume();
-
+	void OnConstruction(const FTransform& Transform) override;
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	UBoxComponent* BoundingBox; //This box component is used to set boundaries for the graph size
-
-	NavGraph* CoarseGraph; //This contains the nodes for a coarse graph
-	NavGraph* GraphAlongPath; // This contains the nodes for a detailed graph along a path
+	NavGraph* CoarseGraph; 
 
 	UPROPERTY(EditAnywhere, Category = "Debug")
 	bool ShowPath = false;
@@ -36,11 +37,8 @@ protected:
 	int StartNode;
 	UPROPERTY(EditAnywhere, Category = "Debug")
 	int EndNode;
-
-
-
-	void GenerateGraph(NavGraph& Graph);
-	bool TraceToGround(FVector Start, FVector End, FVector& OutLocation);
+	UPROPERTY(EditAnywhere, Category = "Debug")
+	bool DrawGrid;
 
 	UPROPERTY(EditAnywhere, Category = "TraceCollision")
 	TEnumAsByte<ECollisionChannel> TraceChannel = ECC_Visibility;
@@ -52,5 +50,9 @@ protected:
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
+	void DebugDisplayConnections(NavGraph* Graph, float Offset,FColor Colour);
 
+	std::queue<FVector> GetPath(FVector start, FVector end);
+	NavGraph* GetNavGraph();
+	FVector GetRandomPointInBounds();
 };

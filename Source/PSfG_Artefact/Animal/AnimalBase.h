@@ -3,22 +3,24 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "GameFramework/Pawn.h"
-#include "Animal.generated.h"
+#include "GameFramework/Character.h"
+#include "Components/AnimalMovementComponent.h"
+#include "AnimalBase.generated.h"
 
 UCLASS()
-class PSFG_ARTEFACT_API AAnimal : public APawn
+class PSFG_ARTEFACT_API AAnimalBase : public ACharacter
 {
 	GENERATED_BODY()
 
 public:
-	// Sets default values for this pawn's properties
-	AAnimal();
+	// Sets default values for this character's properties
+	AAnimalBase();
 
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
-
+	UPROPERTY(VisibleAnywhere)
+	UAnimalMovementComponent* MovementComponent;
 public:	
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
