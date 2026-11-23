@@ -42,6 +42,7 @@ bool UAnimalMovementComponent::MoveToDesired(FVector end)
 		UE_LOG(LogTemp, Warning, TEXT("WAyPoints = X[%f],Y[%f],Z[%f]"), Location.X, Location.Y, Location.Z);
 		queue.pop();
 	}
+	TargetLocation = WayPoints.back();
 	return true;
 }
 
@@ -49,6 +50,7 @@ void UAnimalMovementComponent::MoveToRandom()
 {
 	ANavGraphBoundsVolume* NavGraph = GetNavGraph();
 	FVector EndLocation = NavGraph->GetRandomPointInBounds();
+	
 	MoveToDesired(EndLocation);
 }
 
@@ -71,6 +73,18 @@ bool UAnimalMovementComponent::CurrentWayPointSet()
 	return CurrentWayPoint.IsSet();
 }
 
+bool UAnimalMovementComponent::HasReachedDestination()
+{
+	if (!TargetLocation) return true;
+	float Dist = FVector::Dist2D(TargetLocation.GetValue(), GetOwner()->GetActorLocation());
+	UE_LOG(LogTemp, Warning, TEXT("Distance = %f"), Dist);
+	if (Dist < AcceptableRadius)
+	{
+		return true;
+	}
+	else return false;		
+}
+
 // Called every frame
 void UAnimalMovementComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
 {
@@ -91,9 +105,9 @@ void UAnimalMovementComponent::TickComponent(float DeltaTime, ELevelTick TickTyp
 	}	
 	FVector CurrentLocation = GetOwner()->GetActorLocation();
 
-	FVector DirToWayPoint = CurrentWayPoint.GetValue() - CurrentLocation;
+	DirToWayPoint = CurrentWayPoint.GetValue() - CurrentLocation;
 
-	if (DirToWayPoint.Size() < 100.f)
+	if (DirToWayPoint.Size() <= AcceptableRadius)
 	{
 		bIsMoving = false;
 		UE_LOG(LogTemp, Warning, TEXT("StoppedMoving"));

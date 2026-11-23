@@ -6,6 +6,7 @@
 #include "State_Roam.h"
 
 UAnimalMovementComponent* MoveComp;
+FVector Location;
 
 void State_Roam::OnStateEnter(AAnimal_Rabbit* inanimal)
 {
@@ -19,11 +20,13 @@ void State_Roam::OnStateEnter(AAnimal_Rabbit* inanimal)
 
 void State_Roam::OnStateTick(float deltatime)
 {
-	//if (!MoveComp->HasWaypoints() && !MoveComp->CurrentWayPointSet()) //check queue if empty
-	//{
-	//	UAi_StateMachine* StateMachine = Animal->GetStateMachine();
-	//	if (StateMachine)StateMachine->RandomState();
-	//}
+	if (!MoveComp) return;
+	if (MoveComp->HasReachedDestination())
+	{
+		UAi_StateMachine* StateMachine = Animal->GetStateMachine();
+		if (StateMachine)StateMachine->RandomState();
+		UE_LOG(LogTemp, Warning, TEXT("Destination = X:%f,Y:%f,Z:%f"), Location.X, Location.Y, Location.Z);
+	}
 }
 
 void State_Roam::OnStateExit()

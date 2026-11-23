@@ -25,6 +25,9 @@ protected:
 	ANavGraphBoundsVolume* GetNavGraph();
 	std::queue<FVector> WayPoints;
 	TOptional<FVector> CurrentWayPoint;
+	FVector DirToWayPoint;
+	float AcceptableRadius = 100.f;
+	TOptional<FVector> TargetLocation;
 
 public:	
 	// Called every frame
@@ -39,4 +42,5 @@ public:
 public:
 	bool HasWaypoints();
 	bool CurrentWayPointSet();
+	bool HasReachedDestination();
 };
