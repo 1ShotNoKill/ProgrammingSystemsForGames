@@ -12,9 +12,6 @@ ANavGraphBoundsVolume::ANavGraphBoundsVolume()
 	
 	BoundingBox = CreateDefaultSubobject<UBoxComponent>(TEXT("BoundingBox"));
 	SetRootComponent(BoundingBox);
-	
-	
-	
 }
 
 void ANavGraphBoundsVolume::OnConstruction(const FTransform& Transform)
@@ -46,6 +43,8 @@ void ANavGraphBoundsVolume::BeginPlay()
 	FlushPersistentDebugLines(GetWorld());
 	DebugDisplayConnections(CoarseGraph, 0, FColor::Blue);
 
+	ChunkedGetPath(FVector(890.000000, -2740.000000,0.000000), FVector(5740.000000, 2480.000000, 0.000000), 5);
+
 }
 
 void ANavGraphBoundsVolume::DebugDisplayConnections(NavGraph* Graph, float Offset, FColor Colour)
@@ -60,6 +59,41 @@ void ANavGraphBoundsVolume::DebugDisplayConnections(NavGraph* Graph, float Offse
 			}
 		}
 	}
+}
+
+std::queue<FVector> ANavGraphBoundsVolume::ChunkedGetPath(FVector start, FVector end, int resolution)
+{
+	//FlushPersistentDebugLines(GetWorld());
+	int startnode = CoarseGraph->FindClosestNode(start);
+	int endnode = CoarseGraph->FindClosestNode(end);
+
+	startnode = CoarseGraph->NodeIndexToGridIndex(startnode);
+	endnode = CoarseGraph->NodeIndexToGridIndex(endnode);
+
+	std::vector<int> PathOfNodes = CoarseGraph->FindPathAStar(startnode, endnode); //Generate a coarse path to target
+
+	NavGraph* ChunkedGraph = new NavGraph(TraceDivisions, TraceDivisions, resolution, GetWorld()); //create a new graph for detailed path
+
+	UE_LOG(LogTemp, Warning, TEXT("TraceDivisions = %d"), TraceDivisions);
+
+	for (int i = 0; i < PathOfNodes.size(); i++)
+	{
+			FVector Location = CoarseGraph->Nodes[PathOfNodes[i]].WorldPos;
+			ChunkedGraph->GenerateGridNodes(Location, (TraceLength / (resolution - 1)), resolution, i * resolution, i * resolution, TraceLength.Z);
+
+		//FlushPersistentDebugLines(GetWorld());
+		DebugDisplayConnections(ChunkedGraph, 0, FColor::Green);
+	}
+		for (int w = 0; w < ChunkedGraph->Grid.size(); w++)
+		{
+			//UE_LOG(LogTemp, Warning, TEXT("Index[%d] : [%d]"),w, ChunkedGraph->Grid[w]);
+			if (ChunkedGraph->Grid[w] != INDEX_NONE)
+			{
+				FVector NodeStart = ChunkedGraph->Nodes[ChunkedGraph->Grid[w]].WorldPos;
+				DrawDebugLine(GetWorld(), NodeStart, NodeStart + FVector(0, 0, 100), FColor::Blue, true);
+			}
+		}
+		return ChunkedGraph->FindPath(start, end);
 }
 
 // Called every frame

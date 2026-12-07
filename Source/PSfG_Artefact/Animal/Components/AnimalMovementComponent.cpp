@@ -77,7 +77,7 @@ bool UAnimalMovementComponent::HasReachedDestination()
 {
 	if (!TargetLocation) return true;
 	float Dist = FVector::Dist2D(TargetLocation.GetValue(), GetOwner()->GetActorLocation());
-	UE_LOG(LogTemp, Warning, TEXT("Distance = %f"), Dist);
+	//UE_LOG(LogTemp, Warning, TEXT("Distance = %f"), Dist);
 	if (Dist < AcceptableRadius)
 	{
 		return true;

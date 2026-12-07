@@ -4,7 +4,7 @@
 #include "NavGraph.h"
 #include <stack>
 
-NavGraph::NavGraph(int Height, int Width,int Resolution, UWorld* world) : MaxHeight(Height), MaxWidth(Width), Grid((Width* Resolution)*(Height* Resolution),INDEX_NONE) //Constructor with member initiliser list | Index none = -1
+NavGraph::NavGraph(int Height, int Width,int Resolution, UWorld* world) : MaxHeight(Height*Resolution), MaxWidth(Width* Resolution), Grid((Width* Resolution)*(Height* Resolution),INDEX_NONE) //Constructor with member initiliser list | Index none = -1
 {
 	World = world;
 }
@@ -36,18 +36,15 @@ void NavGraph::AddNode(int X, int Y, FVector& WorldLocation) //Creates new node 
 	GraphNode Node;
 	Node.WorldPos = WorldLocation; //Associate world position to node
 	
-	int GridIndex = Y * MaxWidth + X; //uses the x and y to find
+	const int GridIndex = Y * MaxWidth + X; //uses the x and y to find gridindex
 
 	if (Grid[GridIndex] != INDEX_NONE)
 	{
 		//UE_LOG(LogTemp, Warning, TEXT("Found node at index, %d"),Grid[GridIndex]);
 		return;
 	}
-
-
 	const int NodeIndex = Nodes.Add(Node);
 	Grid[GridIndex] = NodeIndex; //changes grid element from -1 to the valid index of the node
-
 
 	int NeighbourIndex;
 
@@ -88,7 +85,10 @@ void NavGraph::ConnectNodes(int NodeA, int NodeB) //Connects nodes Bi-Directiona
 	FVector Start = Nodes[NodeA].WorldPos;
 	FVector End = Nodes[NodeB].WorldPos;
 	World->LineTraceSingleByChannel(Result, Start, End, ECC_Visibility);
-	DrawDebugLine(World, Start, End, Result.bBlockingHit ? FColor::Red : FColor::Green, true);
+	//if(!Result.bBlockingHit)DrawDebugLine(World, Start, End,FColor::Green, true);
+
+	//else DrawDebugLine(World, Start, End,FColor::Red, true);
+	
 	
 	
 	if (!Result.bBlockingHit)
@@ -104,7 +104,7 @@ void NavGraph::GenerateGridNodes(FVector centerlocation, FVector Spacing, int di
 {
 	if (divisions <= 0) return; //returns to avoid divide by zero and negative numbers
 
-	float HalfDivision = divisions / 2.f;
+	float HalfDivision = (divisions-1) / 2.f;
 
 	for (int WorldX = 0; WorldX < divisions; WorldX++)
 	{
@@ -148,23 +148,19 @@ void NavGraph::DebugProjectPath(std::vector<int> &Path, int Value)
 	}
 }
 
-int NavGraph::FindClosestNode(FVector Location)
+int NavGraph::FindClosestNode(FVector Location) //returns node index
 {
 	
 	float ClosestDistance = MAX_FLT;
 	int ClosestNode = INDEX_NONE;
 
-	if (Nodes.Num() <= 0) return -1;	
-
-
+	if (Nodes.Num() <= 0) return INDEX_NONE;	
 
 	for (int i = 0; i < Nodes.Num(); i++)
 	{
 		if (!Nodes.IsValidIndex(i)) continue;
 		float NodeDistance = FVector::Dist(Location, Nodes[i].WorldPos);
 		
-		
-
 		if (NodeDistance < ClosestDistance)
 		{
 			ClosestDistance = NodeDistance;
@@ -204,7 +200,7 @@ int NavGraph::NodeIndexToGridIndex(int NodeIndex)
 	return INDEX_NONE;
 }
 
-std::vector<int> NavGraph::FindPathAStar(int source, int target)
+std::vector<int> NavGraph::FindPathAStar(int source, int target) //uses NodeGridIndex as input and outputs node index
 {
 	int SourceNodeIndex = Grid[source];
 	int TargetNodeIndex = Grid[target];

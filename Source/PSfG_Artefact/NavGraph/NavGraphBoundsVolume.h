@@ -34,10 +34,6 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Debug")
 	bool Shownodes = false;
 	UPROPERTY(EditAnywhere, Category = "Debug")
-	int StartNode;
-	UPROPERTY(EditAnywhere, Category = "Debug")
-	int EndNode;
-	UPROPERTY(EditAnywhere, Category = "Debug")
 	bool DrawGrid;
 
 	UPROPERTY(EditAnywhere, Category = "TraceCollision")
@@ -51,7 +47,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	void DebugDisplayConnections(NavGraph* Graph, float Offset,FColor Colour);
-
+	std::queue<FVector> ChunkedGetPath(FVector start, FVector end, int resolution);
 	std::queue<FVector> GetPath(FVector start, FVector end);
 	NavGraph* GetNavGraph();
 	FVector GetRandomPointInBounds();
